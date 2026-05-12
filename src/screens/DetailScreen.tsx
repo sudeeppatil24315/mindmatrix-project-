@@ -15,7 +15,7 @@ import {
 import { VanyaMascot } from "../components/VanyaMascot";
 
 export function DetailScreen() {
-  const { selectedSpeciesId, navigate } = useApp();
+  const { selectedSpeciesId, navigate, t, language } = useApp();
   const species = SPECIES.find((s) => s.id === selectedSpeciesId);
 
   if (!species) return null;
@@ -60,10 +60,10 @@ export function DetailScreen() {
             transition={{ delay: 0.2 }}
           >
             <span className="bg-alert-red text-white px-3 py-1 rounded shadow-md text-[10px] font-bold uppercase tracking-widest mb-3 inline-block">
-              {species.status}
+              {species.status === 'Endangered' ? t('statusEndangered') : species.status === 'Vulnerable' ? t('statusVulnerable') : t('statusLeastConcern')}
             </span>
             <h1 className="text-4xl md:text-5xl font-serif text-on-surface drop-shadow-md leading-tight">
-              {species.name}
+              {language === 'kn' ? species.kannadaName : species.name}
             </h1>
             <p className="italic text-gold text-lg mt-1 font-serif">
               {species.scientificName}
@@ -81,14 +81,14 @@ export function DetailScreen() {
           >
             <div className="absolute -right-12 -top-12 w-32 h-32 bg-gold/5 rounded-full blur-2xl pointer-events-none" />
             <h3 className="text-gold font-serif text-xl flex items-center gap-2">
-              <Info size={20} className="opacity-80" /> Key Characteristics
+              <Info size={20} className="opacity-80" /> {t('characteristics')}
             </h3>
             <ul className="space-y-4 relative z-10">
               {[
-                { icon: Weight, label: "Weight", value: species.weight },
-                { icon: Ruler, label: "Length", value: species.length },
-                { icon: Utensils, label: "Diet", value: species.diet },
-                { icon: Trees, label: "Habitat", value: species.habitat },
+                { icon: Weight, label: t('weight'), value: species.weight },
+                { icon: Ruler, label: t('length'), value: species.length },
+                { icon: Utensils, label: t('diet'), value: species.diet },
+                { icon: Trees, label: t('habitat'), value: species.habitat },
               ].map((item, i) => (
                 <li key={i} className="flex gap-4 items-start">
                   <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center shrink-0 border border-gold/10">
@@ -123,7 +123,7 @@ export function DetailScreen() {
               </div>
               <div>
                 <h4 className="font-serif text-xl leading-tight mb-2 font-bold tracking-tight">
-                  Vanya Says...
+                  {t('vanyaSays')}
                 </h4>
                 <p className="text-sm opacity-85 leading-relaxed italic font-medium">
                   {species.fact}
@@ -140,18 +140,16 @@ export function DetailScreen() {
             className="border-t-4 border-alert-red rounded-[24px] p-6 bg-surface-container-highest shadow-lg"
           >
             <h4 className="text-on-surface font-serif text-xl mb-3 tracking-tight">
-              Conservation Status
+              {t('conservation')}
             </h4>
             <p className="text-sm text-on-surface-variant mb-6 leading-relaxed">
-              Populations are decreasing due to habitat loss and poaching.
-              Community alerts are vital for tracking movements outside
-              protected zones.
+              {t('conservationDesc')}
             </p>
             <button
               onClick={() => navigate("report", 0)}
               className="w-full py-3.5 rounded-full border border-gold text-gold font-bold flex items-center justify-center gap-2 hover:bg-gold/10 active:scale-[0.98] transition-all tracking-wide text-sm"
             >
-              <Eye size={18} /> REPORT SIGHTING
+              <Eye size={18} /> {t('reportSighting')}
             </button>
           </motion.div>
 
@@ -162,7 +160,7 @@ export function DetailScreen() {
             transition={{ delay: 0.6 }}
           >
             <h4 className="text-on-surface font-serif text-2xl mb-4 tracking-tight">
-              Related
+              {t('related')}
             </h4>
             <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-2 px-2 snap-x">
               {SPECIES.filter((s) => s.id !== species.id).map((s) => (
@@ -180,7 +178,7 @@ export function DetailScreen() {
                   </div>
                   <div className="p-4">
                     <h5 className="font-bold text-on-surface text-sm mb-1 group-hover:text-gold transition-colors">
-                      {s.name}
+                      {language === 'kn' ? s.kannadaName : s.name}
                     </h5>
                     <p className="text-[10px] text-on-surface-variant italic truncate">
                       {s.scientificName}

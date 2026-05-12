@@ -1,15 +1,8 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode } from 'react';
+import { TranslationKey, t as translateFn } from '../lib/i18n';
 
-type Screen =
-  | "splash"
-  | "onboarding"
-  | "home"
-  | "detail"
-  | "alerts"
-  | "report"
-  | "sounds"
-  | "safety"
-  | "achievements";
+type Screen = 'splash' | 'onboarding' | 'home' | 'detail' | 'alerts' | 'report' | 'sounds' | 'safety' | 'achievements';
+export type Language = 'en' | 'kn';
 
 interface AppContextType {
   screen: Screen;
@@ -21,18 +14,20 @@ interface AppContextType {
   unlockBadge: (id: string) => void;
   vanyaMessage: string | null;
   speakVanya: (msg: string, duration?: number) => void;
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  t: (key: TranslationKey) => string;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [screen, setScreen] = useState<Screen>("splash");
+  const [screen, setScreen] = useState<Screen>('splash');
   const [direction, setDirection] = useState(0);
-  const [selectedSpeciesId, setSelectedSpeciesId] = useState<string | null>(
-    null,
-  );
+  const [selectedSpeciesId, setSelectedSpeciesId] = useState<string | null>(null);
   const [unlockedBadges, setUnlockedBadges] = useState<string[]>([]);
   const [vanyaMessage, setVanyaMessage] = useState<string | null>(null);
+  const [language, setLanguage] = useState<Language>('en');
 
   const navigate = (to: Screen, dir: number = 0) => {
     setDirection(dir);
@@ -41,7 +36,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const unlockBadge = (id: string) => {
     if (!unlockedBadges.includes(id)) {
-      setUnlockedBadges((prev) => [...prev, id]);
+      setUnlockedBadges(prev => [...prev, id]);
       speakVanya(`You earned the ${id} badge! 🏆`);
     }
   };
@@ -53,20 +48,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }, duration);
   };
 
+  const t = (key: TranslationKey) => translateFn(key, language);
+
   return (
-    <AppContext.Provider
-      value={{
-        screen,
-        direction,
-        navigate,
-        selectedSpeciesId,
-        setSelectedSpeciesId,
-        unlockedBadges,
-        unlockBadge,
-        vanyaMessage,
-        speakVanya,
-      }}
-    >
+    <AppContext.Provider value={{
+      screen,
+      direction,
+      navigate,
+      selectedSpeciesId,
+      setSelectedSpeciesId,
+      unlockedBadges,
+      unlockBadge,
+      vanyaMessage,
+      speakVanya,
+      language,
+      setLanguage,
+      t
+    }}>
       {children}
     </AppContext.Provider>
   );
@@ -74,6 +72,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 export function useApp() {
   const context = useContext(AppContext);
-  if (!context) throw new Error("useApp must be used within AppProvider");
+  if (!context) throw new Error('useApp must be used within AppProvider');
   return context;
 }

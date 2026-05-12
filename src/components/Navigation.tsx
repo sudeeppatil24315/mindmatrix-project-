@@ -19,7 +19,12 @@ export function TopNav({
   backTo?: "home" | "alerts";
   showVanya?: boolean;
 }) {
-  const { navigate } = useApp();
+  const { navigate, language, setLanguage, t } = useApp();
+  
+  const toggleLanguage = () => {
+    setLanguage(language === 'en' ? 'kn' : 'en');
+  };
+
   return (
     <header className="bg-primary-container h-16 flex items-center justify-between px-4 sticky top-0 z-50 shadow-md">
       <div className="flex items-center gap-3">
@@ -37,22 +42,30 @@ export function TopNav({
           {title}
         </h1>
       </div>
-      <button className="text-gold p-2 hover:opacity-80 active:scale-95 transition-all">
-        <Bell size={24} />
-      </button>
+      <div className="flex items-center gap-2">
+        <button 
+          onClick={toggleLanguage}
+          className="text-xs font-bold text-gold border border-gold/40 px-2 py-1 rounded hover:bg-gold/10 transition-colors"
+        >
+          {t('langToggle')}
+        </button>
+        <button className="text-gold p-2 hover:opacity-80 active:scale-95 transition-all w-10">
+          <Bell size={24} />
+        </button>
+      </div>
     </header>
   );
 }
 
 export function BottomNav() {
-  const { screen, navigate } = useApp();
+  const { screen, navigate, t } = useApp();
 
   const items = [
-    { id: "home", icon: BookOpen, label: "Wiki" },
-    { id: "alerts", icon: AlertTriangle, label: "Alerts" },
-    { id: "report", icon: Camera, label: "Report" },
-    { id: "safety", icon: ShieldCheck, label: "Safety" },
-    { id: "sounds", icon: Volume2, label: "Sounds" },
+    { id: "home", icon: BookOpen, label: t("wiki") },
+    { id: "alerts", icon: AlertTriangle, label: t("alerts") },
+    { id: "report", icon: Camera, label: t("report") },
+    { id: "safety", icon: ShieldCheck, label: t("safety") },
+    { id: "sounds", icon: Volume2, label: t("sounds") },
   ] as const;
 
   // Don't show bottom nav on splash, onboarding, report
